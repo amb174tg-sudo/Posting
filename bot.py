@@ -9,7 +9,7 @@ from telethon.sessions import StringSession
 api_id = int(os.environ.get("API_ID", 3672828))
 api_hash = os.environ.get("API_HASH", "eb06d4abfb5dc3c662f3e82a8b8f2d1f")
 SESSION_STRING = os.environ.get("SESSION_STRING", "")
-PHONE = "+16728905352"  # ← ВСТАВЬ СВОЙ НОМЕР
+PHONE = "+16728905352"  # ← номер тела
 
 CHATS = [
     "@AdultWorld_doska",
@@ -19,6 +19,49 @@ CHATS = [
     "@tradesellnft",
     "@temki_schemki",
     "@temshiki_traffic",
+    "@DinoDesk",
+    "@mediabuyin_g",
+    "@tovarka_temki",
+    "@acaagawgfwa",
+    "@only_fasly",
+    "@nikodesk",
+    "@WORK_CHAT2",
+    "@earnings_chemes",
+    "@black_only_desk",
+    "@dropmyfans",
+    "@midnightdesk",
+    "@devil_desk",
+    "@Adult_platform",
+    "@jobospherechat",
+    "@Temkichat111",
+    "@adult_promo_community",
+    "@TeamUnityAdult",
+    "@unholy_desk",
+    "@SugarDesk",
+    "@durov_lab",
+    "@networkingallwelcome",
+    "@rabotadoma_24chat",
+    "@qvay_desk",
+    "@CrocoDesk",
+    "@NoMinOnFree",
+    "@SCROOGE_EASY",
+    "@Kiss_doska",
+    "@adult_crow",
+    "@testttinggroup",
+    "@freelanceworkrabota",
+    "@allfucking_chat",
+    "@Workers_Desk",
+    "@adszavety",
+    "@Vzaimno_PPR_CHAT",
+    "@coredesk",
+    "@groupworkz1",
+    "@temkkkkaau",
+    "@camweboard",
+    "@Club_91_Prediction_vip",
+    "@onlydeskadult",
+    "@TeamUnityWow",
+    "@Market_Desk",
+    "@temka_msc",
 ]
 
 POSTS = [
