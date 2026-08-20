@@ -4,10 +4,10 @@ import time
 import os
 from telethon import TelegramClient
 from telethon.sessions import StringSession
-📌 Импортируем специфичные ошибки Telethon для лучшей обработки
+# Импортируем специфичные ошибки Telethon для лучшей обработки
 from telethon.errors import FloodWaitError, UserChannelsTooMuchError, PeerIdInvalidError, ChannelPrivateError, UsernameNotOccupiedError, PeerFloodError
 
-📌 ====== НАСТРОЙКИ ======
+# ====== НАСТРОЙКИ ======
 apiid = int(os.environ.get("APIID", 3672828))
 apihash = os.environ.get("APIHASH", "eb06d4abfb5dc3c662f3e82a8b8f2d1f")
 SESSIONSTRING = os.environ.get("SESSIONSTRING", "")
@@ -67,7 +67,7 @@ CHATS = [
     "@temka_msc",
 ]
 
-📌 Исправлено: POSTS теперь является корректным списком строк
+# Исправлено: POSTS теперь является корректным списком строк
 POSTS = [
     """🔥 НАЧНИ ЗАРАБАТЫВАТЬ СЕЙЧАС! 🔥
 ❗AMB TEAM открывает набор на обучение!
@@ -117,16 +117,16 @@ PAUSE = 15 # Пауза между отправкой сообщений в ра
 SKIP_NIGHT = True
 NIGHTSTARTHOUR = 23 # 23:00
 NIGHTENDHOUR = 7    # 07:00
-📌 =======================
+# =======================
 
-📌 Используем сессию, если она есть, или обычную
+# Используем сессию, если она есть, или обычную
 if SESSION_STRING:
     client = TelegramClient(StringSession(SESSIONSTRING), apiid, api_hash)
 else:
     client = TelegramClient('session', apiid, apihash)
 
-📌 Глобальный кэш для разрешенных сущностей чатов (ID)
-📌 Это предотвращает многократный вызов client.get_entity(chat) с юзернеймом.
+# Глобальный кэш для разрешенных сущностей чатов (ID)
+# Это предотвращает многократный вызов client.get_entity(chat) с юзернеймом.
 resolvedchatentities = {}
 
 async def resolveallchats():
