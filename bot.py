@@ -139,7 +139,7 @@ async def resolveallchats():
     global CHATS # Объявляем, что будем изменять глобальный CHATS
     CHATS = [] # Очищаем список, будем добавлять только доступные
 for chatusername in tempchats:
-        if chatusername in resolvedchat_entities:
+        if chatusername in resolvedchat_entities:
             CHATS.append(chat_username) # Если уже в кэше, добавляем в новый список
             continue
         
