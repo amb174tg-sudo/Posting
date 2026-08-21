@@ -149,126 +149,81 @@ for chatusername in tempchats:
             CHATS.append(chat_username) # Добавляем в список только успешно разрешенные
             print(f"  ✅ Разрешен: {chat_username} -> ID {entity.id}")
         except UsernameNotOccupiedError:
-            print(f"  ⚠️ Пропущен (юзернейм не найден): {chat_username}")
-        except ChannelPrivateError:
-            print(f"  ⚠️ Пропущен (приватный канал, нет доступа или бот не участник): {chat_username}")
-        except PeerIdInvalidError:
-            print(f"  ⚠️ Пропущен (недействительный ID/юзернейм): {chat_username}")
-        except UserChannelsTooMuchError:
-            print(f"  ⚠️ Пропущен (достигнут лимит каналов для пользователя): {chat_username}")
-        except FloodWaitError as e:
-            print(f"  🚨 FloodWaitError при разрешении {chat_username}. Жду {e.seconds} сек.")
-            await asyncio.sleep(e.seconds + 5) # Ждем чуть дольше
-            # После ожидания попробуем еще раз разрешить
-            try:
-                entity = await client.getentity(chatusername)
-                resolvedchatentities[chat_username] = entity
-                CHATS.append(chat_username)
-                print(f"  ✅ Разрешен после FloodWait: {chat_username} -> ID {entity.id}")
-            except Exception as retry_e:
-                print(f"  ❌ Повторная попытка разрешения {chatusername} не удалась: {type(retrye)._name_}: {retry_e}")
-        except Exception as e:
-            print(f"  ❌ Общая ошибка при разрешении {chatusername}: {type(e)._name__}: {e}")
-    
-    print(f"⚡️ Готово. Всего {len(CHATS)} доступных чатов для рассылки.")
+            print(f"  ⚠️ Пропущен (юзернейм не найден): {chat_username}")
+        except ChannelPrivateError:
+            print(f"  ⚠️ Пропущен (приватный канал, нет доступа или бот не участник): {chat_username}")
+        except PeerIdInvalidError:
+            print(f"  ⚠️ Пропущен (недействительный ID/юзернейм): {chat_username}")
+        except UserChannelsTooMuchError:
+            print(f"  ⚠️ Пропущен (достигнут лимит каналов для пользователя): {chat_username}")
+        except FloodWaitError as e:
+            print(f"  🚨 FloodWaitError при разрешении {chat_username}. Жду {e.seconds} сек.")
+            await asyncio.sleep(e.seconds + 5)  # Ждем чуть дольше
+            # После ожидания попробуем еще раз разрешить
+            try:
+                entity = await client.get_entity(chat_username)
+                resolved_chat_entities[chat_username] = entity
+                CHATS.append(chat_username)
+                print(f"  ✅ Разрешен после FloodWait: {chat_username} -> ID {entity.id}")
+            except Exception as retry_e:
+                print(f"  ❌ Повторная попытка разрешения {chat_username} не удалась: {type(retry_e).__name__}: {retry_e}")
+        except Exception as e:
+            print(f"  ❌ Общая ошибка при разрешении {chat_username}: {type(e).__name__}: {e}")
 
+    print(f"⚡️ Готово. Всего {len(CHATS)} доступных чатов для рассылки.")
 async def send_all():
-    """
-    Перемешивает список доступных чатов и отправляет в них случайное сообщение.
-    Использует предварительно разрешенные сущности чатов.
-    """
-    
-    if not CHATS:
-        print("⚠️ Нет доступных чатов для рассылки. Пропускаю текущий цикл.")
-        return
+    """
+    Перемешивает список доступных чатов и отправляет в них случайное сообщение.
+    Использует предварительно разрешенные сущности чатов.
+    """
 
-    random.shuffle(CHATS) # Перемешиваем только доступные чаты
-    
-    chatstoprocessinthis_cycle = list(CHATS) # Копия для итерации, чтобы можно было изменять глобальный CHATS
-    
-    for i, chatusername in enumerate(chatstoprocessinthiscycle, 1):
-        entity = resolvedchatentities.get(chat_username)
-        if not entity:
-            print(f"[{i}/{len(chatstoprocessinthiscycle)}] ❌ {chatusername}: Сущность не найдена в кэше. Пропускаю.")
-            continue
-try:
-            text = random.choice(POSTS)
-            await client.send_message(entity, text)
-            print(f"[{i}/{len(chatstoprocessinthiscycle)}] ✅ {time.strftime('%H:%M')} → {chatusername}")
-        except FloodWaitError as e:
-            print(f"[{i}/{len(chatstoprocessinthiscycle)}] 🚨 FloodWaitError для {chatusername}. Жду {e.seconds} секунд.")
-            await asyncio.sleep(e.seconds + PAUSE) # Ждем + дополнительная пауза
-            continue # Переходим к следующему чату после ожидания
-        except PeerFloodError:
-            print(f"[{i}/{len(chatstoprocessinthiscycle)}] ❌ {chatusername}: PeerFloodError! Слишком много сообщений этому чату. Пропускаю.")
-            # Возможно, стоит удалить чат из списка, если такое происходит часто
-        except ChannelPrivateError:
-            print(f"[{i}/{len(chatstoprocessinthiscycle)}] ❌ {chatusername}: Канал стал приватным или бот был удален. Удаляю из списка для рассылки.")
-            if chatusername in resolvedchat_entities:
-                del resolvedchatentities[chat_username]
-            global CHATS # Необходимо для изменения глобального списка
-            CHATS.remove(chat_username) # Удаляем из активного списка
-        except PeerIdInvalidError:
-            print(f"[{i}/{len(chatstoprocessinthiscycle)}] ❌ {chatusername}: Недействительный ID пира. Пропускаю и удаляю.")
-            if chatusername in resolvedchat_entities:
-                del resolvedchatentities[chat_username]
-global CHATS
-            CHATS.remove(chat_username)
-        except Exception as e:
-            print(f"[{i}/{len(chatstoprocessinthiscycle)}] ❌ Неизвестная ошибка отправки в {chatusername}: {type(e)._name_}: {e}")
-        
-        await asyncio.sleep(PAUSE) # Пауза между отправками в разные чаты
+    if not CHATS:
+        print("⚠️ Нет доступных чатов для рассылки. Пропускаю текущий цикл.")
+        return
 
-async def main():
-    print("🚀 Бот запущен!")
-    
-    # ВОТ ТУТ МОЯ ПРАВКА: теперь start() вызывается один раз.
-    # Если SESSION_STRING пуст, он запросит номер телефона для авторизации.
-    # Если SESSION_STRING есть, он просто использует его.
-    await client.start(phone=PHONE if not SESSION_STRING else None)
-    
-    # Если сессии нет (первый запуск), выводим её, чтобы скопировать
-    if not SESSION_STRING:
-        string = client.session.save()
-        print(f"✅ ВОТ ТВОЯ СЕССИЯ (скопируй и вставь в Railway/переменные окружения):\n{string}")
-    
-    me = await client.get_me()
-    print(f"✅ Залогинился как {me.username or me.first_name}")
-    
-    # Предварительно разрешаем все чаты перед началом основного цикла рассылки
-    await resolveallchats()
+    random.shuffle(CHATS)  # Перемешиваем только доступные чаты
 
-    while True:
-        # Проверяем ночь один раз перед началом цикла рассылки
-        if SKIP_NIGHT:
-            currenthour = time.localtime().tmhour
-            if NIGHTSTARTHOUR <= currenthour or currenthour < NIGHTENDHOUR:
-                # Вычисляем, сколько нужно ждать до утра
-                if currenthour >= NIGHTSTART_HOUR: # Если сейчас после 23:00
-                    hourstowait = (24 - currenthour) + NIGHTEND_HOUR
-                else: # Если сейчас до 07:00
-                    hourstowait = NIGHTENDHOUR - current_hour
-                
-                print(f"🌙 Ночь ({currenthour:02d}:00). Жду до {NIGHTENDHOUR:02d}:00 утра ({hoursto_wait} ч)...")
-                await asyncio.sleep(hourstowait * 3600)
-                print(f"☀️ Утро, продолжаю работу.")
+    for i, chat_username in enumerate(CHATS, 1):
+        entity = resolved_chat_entities.get(chat_username)
+        if not entity:
+            print(f"[{i}/{len(CHATS)}] ❌ {chat_username}: Сущность не найдена в кэше. Пропускаю.")
+            continue
 
-        print(f"\n📨 Начинаю рассылку в {time.strftime('%H:%M:%S')}")
-        await send_all()
-        
-        print(f"⏳ Рассылка завершена. Следующая через {INTERVAL_HOURS} ч...")
-        await asyncio.sleep(INTERVAL_HOURS * 3600)
-if _name_ == '_main_':
-    try:
-        asyncio.run(main())
-    except KeyboardInterrupt:
-        print("\n👋 Бот остановлен пользователем.")
-    except Exception as e:
-        print(f"🚨 Критическая ошибка в главном исполняемом блоке: {type(e)._name_}: {e}")
-    finally:
-        if client.is_connected():
-            print("🔌 Отключаюсь от Telegram...")
-            asyncio.run(client.disconnect()) # Отключаем клиента
-            print("Отключено.")
+        try:
+            text = random.choice(POSTS)
+            await client.send_message(entity, text)
+            print(f"[{i}/{len(CHATS)}] ✅ {time.strftime('%H:%M')} → {chat_username}")
+        except FloodWaitError as e:
+            print(f"[{i}/{len(CHATS)}] 🚨 FloodWaitError для {chat_username}. Жду {e.seconds} секунд.")
+            await asyncio.sleep(e.seconds + 5)
+        except PeerFloodError:
+            print(f"[{i}/{len(CHATS)}] ❌ {chat_username}: PeerFloodError! Слишком много сообщений этому чату. Пропускаю.")
+        except ChannelPrivateError:
+            print(f"[{i}/{len(CHATS)}] ❌ {chat_username}: Канал стал приватным или бот был удален. Удаляю из списка для рассылки.")
+            global CHATS  # Необходимо для изменения глобального списка
+            CHATS.remove(chat_username)  # Удаляем из активного списка
+        except PeerIdInvalidError:
+            print(f"[{i}/{len(CHATS)}] ❌ {chat_username}: Недействительный ID пира. Пропускаю и удаляю.")
+            del resolved_chat_entities[chat_username]
+            global CHATS
+            CHATS.remove(chat_username)
+        except Exception as e:
+            print(f"[{i}/{len(CHATS)}] ❌ Неизвестная ошибка отправки в {chat_username}: {type(e).__name__}: {e}")
 
-
+        await asyncio.sleep(PAUSE)  # Пауза между отправками в разные чаты
+currenthour = time.localtime().tmhour
+            if NIGHTSTARTHOUR <= currenthour or currenthour < NIGHTENDHOUR:
+                # Вычисляем, сколько нужно ждать до утра
+                if currenthour >= NIGHTSTART_HOUR: # Если сейчас после 23:00
+                    hourstowait = (24 - currenthour) + NIGHTEND_HOUR
+                    hourstowait = NIGHTENDHOUR - current_hour
+                print(f"🌙 Ночь ({currenthour:02d}:00). Жду до {NIGHTENDHOUR:02d}:00 утра ({hoursto_wait} ч)...")
+                print(f"☀️ Утро, продолжаю работу.")
+        print(f"\n📨 Начинаю рассылку в {time.strftime('%H:%M:%S')}")
+        print(f"⏳ Рассылка завершена. Следующая через {INTERVAL_HOURS} ч...")
+    except KeyboardInterrupt:
+        print(f"🚨 Критическая ошибка в главном исполняемом блоке: {type(e)._name_}: {e}")
+    finally:
+        if client.is_connected():
+            print("🔌 Отключаюсь от Telegram...")
+            print("Отключено.")
