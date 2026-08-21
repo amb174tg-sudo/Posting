@@ -141,13 +141,13 @@ async def resolveallchats():
 for chatusername in tempchats:
         if chatusername in resolvedchat_entities:
             CHATS.append(chat_username) # Если уже в кэше, добавляем в новый список
-            continue
-        
-        try:
-            entity = await client.getentity(chatusername)
-            resolvedchatentities[chat_username] = entity
-            CHATS.append(chat_username) # Добавляем в список только успешно разрешенные
-            print(f"  ✅ Разрешен: {chat_username} -> ID {entity.id}")
+            continue
+            
+        try:
+            entity = await client.getentity(chatusername)
+            resolvedchatentities[chat_username] = entity
+            CHATS.append(chat_username) # Добавляем в список только успешно разрешенные
+            print(f"  ✅ Разрешен: {chat_username} -> ID {entity.id}")
         except UsernameNotOccupiedError:
             print(f"  ⚠️ Пропущен (юзернейм не найден): {chat_username}")
         except ChannelPrivateError:
