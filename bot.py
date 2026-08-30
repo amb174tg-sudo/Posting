@@ -1,17 +1,16 @@
 import asyncio
-import random # Добавлен импорт random
+import random
 import time
 import os
 from telethon import TelegramClient
 from telethon.sessions import StringSession
-# Импортируем специфичные ошибки Telethon для лучшей обработки
 from telethon.errors import FloodWaitError, UserChannelsTooMuchError, PeerIdInvalidError, ChannelPrivateError, UsernameNotOccupiedError, PeerFloodError
 
 # ====== НАСТРОЙКИ ======
 apiid = int(os.environ.get("APIID", 3672828))
 apihash = os.environ.get("APIHASH", "eb06d4abfb5dc3c662f3e82a8b8f2d1f")
 SESSIONSTRING = os.environ.get("SESSIONSTRING", "")
-PHONE = "+16728905352"  # ← номер тела (используется только при первом запуске, если SESSION_STRING пуст)
+PHONE = "+16728905352" # ← номер тела (используется только при первом запуске, если SESSION_STRING пуст)
 
 CHATS = [
     "@coredesk",
@@ -65,9 +64,9 @@ CHATS = [
     "@TeamUnityWow",
     "@Market_Desk",
     "@temka_msc",
+    # Добавьте другие юзернеймы чатов или их ID сюда
 ]
 
-# Исправлено: POSTS теперь является корректным списком строк
 POSTS = [
     """🔥 НАЧНИ ЗАРАБАТЫВАТЬ СЕЙЧАС! 🔥
 ❗AMB TEAM открывает набор на обучение!
@@ -86,47 +85,23 @@ POSTS = [
 ❗Хватит ждать! Возьми свою судьбу в свои руки и начни строить жизнь своей мечты СЕЙЧАС!
 
 ⚜️ Готов работать и зарабатывать? - пиши в личку @tanyaseqwbeach""",
-    """⚜️ИЩУ ТИМЛИДЕРОВ⚜️
-
-❗  Вакансия: тимлид скаутов  
-
-⭕ карьерный рост и возможность получить недельную ставку
-⭕ выплаты каждую неделю
-⭕ обучение с 0, опыт не обязателен
-⭕ График 6/1 
-❌ Вериф не нужен
-❌ Опыт 
-
-❗ЧТО МЫ ДАЕМ:
-
-🔥Выплата 50$ за каждого обученного скаута
-🔥куча оферов, для вебки, of / fansly / loyal / manyvids
-🔥% от тотала моделей скаутов 
-
-❗ЧТО ТРЕБУЕТСЯ ОТ ТЕБЯ:
-
-📦 Ответственность и целеустремленность 
-📦 Умение управлять скаутами и мотивировать 
-
-Заинтересовало? Остались вопросы?
-Пиши - @tanyaseqwbeach""",
+    # Добавьте свои сообщения для рассылки сюда
 ]
 
-INTERVAL_HOURS = 2
-PAUSE = 15 # Пауза между отправкой сообщений в разные чаты
-SKIP_NIGHT = True
-NIGHTSTARTHOUR = 23 # 23:00
-NIGHTENDHOUR = 7    # 07:00
+INTERVAL_HOURS = 2   # Интервал между рассылками в часах
+PAUSE = 15           # Пауза между отправкой сообщений в разные чаты в секундах
+SKIP_NIGHT = True    # Пропускать ли рассылку ночью
+NIGHTSTARTHOUR = 23  # Час начала ночи (с 23:00)
+NIGHTENDHOUR = 7     # Час окончания ночи (до 07:00)
 # =======================
 
 # Используем сессию, если она есть, или обычную
-if SESSION_STRING:
-    client = TelegramClient(StringSession(SESSIONSTRING), apiid, api_hash)
+if SESSIONSTRING:
+    client = TelegramClient(StringSession(SESSIONSTRING), apiid, apihash)
 else:
     client = TelegramClient('session', apiid, apihash)
 
 # Глобальный кэш для разрешенных сущностей чатов (ID)
-# Это предотвращает многократный вызов client.get_entity(chat) с юзернеймом.
 resolvedchatentities = {}
 
 async def resolveallchats():
@@ -138,39 +113,39 @@ async def resolveallchats():
     temp_chats = list(CHATS) # Работаем с копией, чтобы не изменять список во время итерации
     global CHATS # Объявляем, что будем изменять глобальный CHATS
     CHATS = [] # Очищаем список, будем добавлять только доступные
-for chatusername in tempchats:
-        if chatusername in resolvedchat_entities:
-            CHATS.append(chat_username) # Если уже в кэше, добавляем в новый список
+    for chatusername in temp_chats:
+        if chatusername in resolvedchatentities:
+            CHATS.append(chatusername) # Если уже в кэше, добавляем в новый список
             continue
             
         try:
-            entity = await client.getentity(chatusername)
-            resolvedchatentities[chat_username] = entity
-            CHATS.append(chat_username) # Добавляем в список только успешно разрешенные
-            print(f"  ✅ Разрешен: {chat_username} -> ID {entity.id}")
-        except UsernameNotOccupiedError:
-            print(f"  ⚠️ Пропущен (юзернейм не найден): {chat_username}")
+            entity = await client.get_entity(chatusername)
+            resolvedchatentities[chatusername] = entity
+            CHATS.append(chatusername) # Добавляем в список только успешно разрешенные
+            print(f"  ✅ Разрешен: {chatusername} -> ID {entity.id}")
+        except UsernameNotOccupiedError:
+            print(f"  ⚠️ Пропущен (юзернейм не найден): {chatusername}")
         except ChannelPrivateError:
-            print(f"  ⚠️ Пропущен (приватный канал, нет доступа или бот не участник): {chat_username}")
+            print(f"  ⚠️ Пропущен (приватный канал, нет доступа или бот не участник): {chatusername}")
         except PeerIdInvalidError:
-            print(f"  ⚠️ Пропущен (недействительный ID/юзернейм): {chat_username}")
+            print(f"  ⚠️ Пропущен (недействительный ID/юзернейм): {chatusername}")
         except UserChannelsTooMuchError:
-            print(f"  ⚠️ Пропущен (достигнут лимит каналов для пользователя): {chat_username}")
+            print(f"  ⚠️ Пропущен (достигнут лимит каналов для пользователя): {chatusername}")
         except FloodWaitError as e:
-            print(f"  🚨 FloodWaitError при разрешении {chat_username}. Жду {e.seconds} сек.")
-            await asyncio.sleep(e.seconds + 5)  # Ждем чуть дольше
+            print(f"  🚨 FloodWaitError при разрешении {chatusername}. Жду {e.seconds} сек.")
+            await asyncio.sleep(e.seconds + 5) # Ждем чуть дольше
             # После ожидания попробуем еще раз разрешить
             try:
-                entity = await client.get_entity(chat_username)
-                resolved_chat_entities[chat_username] = entity
-                CHATS.append(chat_username)
-                print(f"  ✅ Разрешен после FloodWait: {chat_username} -> ID {entity.id}")
+                entity = await client.get_entity(chatusername)
+                resolvedchatentities[chatusername] = entity
+                CHATS.append(chatusername)
+                print(f"  ✅ Разрешен после FloodWait: {chatusername} -> ID {entity.id}")
             except Exception as retry_e:
-                print(f"  ❌ Повторная попытка разрешения {chat_username} не удалась: {type(retry_e).__name__}: {retry_e}")
+                print(f"  ❌ Повторная попытка разрешения {chatusername} не удалась: {type(retry_e).__name__}: {retry_e}")
         except Exception as e:
-            print(f"  ❌ Общая ошибка при разрешении {chat_username}: {type(e).__name__}: {e}")
-
+            print(f"  ❌ Общая ошибка при разрешении {chatusername}: {type(e).__name__}: {e}")
     print(f"⚡️ Готово. Всего {len(CHATS)} доступных чатов для рассылки.")
+
 async def send_all():
     """
     Перемешивает список доступных чатов и отправляет в них случайное сообщение.
@@ -181,10 +156,14 @@ async def send_all():
         print("⚠️ Нет доступных чатов для рассылки. Пропускаю текущий цикл.")
         return
 
-    random.shuffle(CHATS)  # Перемешиваем только доступные чаты
+    if not POSTS: # Добавлена проверка на пустой список сообщений
+        print("⚠️ Список сообщений (POSTS) пуст. Нечего отправлять.")
+        return
+
+    random.shuffle(CHATS) # Перемешиваем только доступные чаты
 
     for i, chat_username in enumerate(CHATS, 1):
-        entity = resolved_chat_entities.get(chat_username)
+        entity = resolvedchatentities.get(chat_username) # Использование глобального словаря resolvedchatentities
         if not entity:
             print(f"[{i}/{len(CHATS)}] ❌ {chat_username}: Сущность не найдена в кэше. Пропускаю.")
             continue
@@ -200,30 +179,74 @@ async def send_all():
             print(f"[{i}/{len(CHATS)}] ❌ {chat_username}: PeerFloodError! Слишком много сообщений этому чату. Пропускаю.")
         except ChannelPrivateError:
             print(f"[{i}/{len(CHATS)}] ❌ {chat_username}: Канал стал приватным или бот был удален. Удаляю из списка для рассылки.")
-            global CHATS  # Необходимо для изменения глобального списка
-            CHATS.remove(chat_username)  # Удаляем из активного списка
+            global CHATS # Необходимо для изменения глобального списка
+            if chat_username in CHATS: # Проверяем, существует ли элемент перед удалением
+                CHATS.remove(chat_username) # Удаляем из активного списка
+            if chat_username in resolvedchatentities: # Также удаляем из кэша
+                del resolvedchatentities[chat_username]
         except PeerIdInvalidError:
             print(f"[{i}/{len(CHATS)}] ❌ {chat_username}: Недействительный ID пира. Пропускаю и удаляю.")
-            del resolved_chat_entities[chat_username]
             global CHATS
-            CHATS.remove(chat_username)
+            if chat_username in CHATS: # Проверяем, существует ли элемент перед удалением
+                CHATS.remove(chat_username)
+            if chat_username in resolvedchatentities: # Также удаляем из кэша
+                del resolvedchatentities[chat_username]
         except Exception as e:
             print(f"[{i}/{len(CHATS)}] ❌ Неизвестная ошибка отправки в {chat_username}: {type(e).__name__}: {e}")
 
-        await asyncio.sleep(PAUSE)  # Пауза между отправками в разные чаты
-currenthour = time.localtime().tmhour
-            if NIGHTSTARTHOUR <= currenthour or currenthour < NIGHTENDHOUR:
-                # Вычисляем, сколько нужно ждать до утра
-                if currenthour >= NIGHTSTART_HOUR: # Если сейчас после 23:00
-                    hourstowait = (24 - currenthour) + NIGHTEND_HOUR
-                    hourstowait = NIGHTENDHOUR - current_hour
-                print(f"🌙 Ночь ({currenthour:02d}:00). Жду до {NIGHTENDHOUR:02d}:00 утра ({hoursto_wait} ч)...")
-                print(f"☀️ Утро, продолжаю работу.")
-        print(f"\n📨 Начинаю рассылку в {time.strftime('%H:%M:%S')}")
-        print(f"⏳ Рассылка завершена. Следующая через {INTERVAL_HOURS} ч...")
+        await asyncio.sleep(PAUSE) # Пауза между отправками в разные чаты
+
+async def main():
+    """
+    Основная функция для запуска клиента и планирования рассылок.
+    """
+    await client.start(phone=PHONE)
+    print("\n🚀 Бот запущен!")
+
+    # Генерируем session string, если ее не было
+    if not SESSIONSTRING:
+        session_string = client.session.save()
+        print(f"\n🔑 Ваша SESSION_STRING для повторных запусков (скопируйте ее в переменную окружения SESSIONSTRING):")
+        print(session_string)
+        print("-" * 70)
+        print("Внимание! При первом запуске и генерации SESSION_STRING может быть небольшая задержка перед первой рассылкой.")
+
+    # Разрешаем все чаты перед началом рассылки
+    await resolveallchats()
+
+    while True:
+        now = time.localtime()
+        current_hour = now.tm_hour
+
+        if SKIP_NIGHT and (NIGHTSTARTHOUR <= current_hour or current_hour < NIGHTENDHOUR):
+            print(f"\n😴 Сейчас {time.strftime('%H:%M')}. Ночь, пропускаю рассылку. Следующая проверка через 1 час.")
+            await asyncio.sleep(3600) # Проверяем каждый час, если ночь
+            continue
+
+        print(f"\n--- Запуск рассылки в {time.strftime('%Y-%m-%d %H:%M:%S')} ---")
+        await send_all()
+        print(f"--- Рассылка завершена. Следующая рассылка через {INTERVAL_HOURS} часов ---")
+        await asyncio.sleep(INTERVAL_HOURS * 3600) # Ждем заданный интервал
+
+if __name__ == '__main__':
+    # Установка локали для корректного отображения времени, если это применимо
+    try:
+        import locale
+        locale.setlocale(locale.LC_ALL, 'ru_RU.UTF-8')
+    except locale.Error:
+        print("Внимание: Не удалось установить локаль 'ru_RU.UTF-8'. Время может отображаться некорректно.")
+    except ImportError:
+        pass # locale не всегда доступен (например, в некоторых контейнерах)
+
+    # Использование asyncio.run для запуска асинхронной функции main
+    try:
+        asyncio.run(main())
     except KeyboardInterrupt:
-        print(f"🚨 Критическая ошибка в главном исполняемом блоке: {type(e)._name_}: {e}")
+        print("\n\nБот остановлен пользователем.")
+    except Exception as e:
+        print(f"\n\nПроизошла фатальная ошибка: {type(e).__name__}: {e}")
     finally:
         if client.is_connected():
-            print("🔌 Отключаюсь от Telegram...")
-            print("Отключено.")
+            print("Отключаюсь от Telegram...")
+            asyncio.run(client.disconnect())
+        print("Бот завершил работу.")
